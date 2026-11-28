@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="BlueShell.Infrastructure/BlueShell.Infrastructure.csproj" />
   <Project Path="BlueShell/BlueShell.csproj" />
   <Project Path="BlueShell.Core/BlueShell.Core.csproj" />
   <Folder Name="/Solution Items/">

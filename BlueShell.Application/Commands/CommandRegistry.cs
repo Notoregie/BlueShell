@@ -11,7 +11,7 @@ using System.Text;
 
 namespace BlueShell.Application.Commands
 {
-    public sealed class CommandRegistry
+    public sealed class CommandRegistry : ICommandRegistry
     {
         private readonly HashSet<Assembly> _registeredAssemblies = new();
         private readonly Dictionary<string, RegisteredCommand> _commands = new(StringComparer.OrdinalIgnoreCase);
@@ -19,10 +19,10 @@ namespace BlueShell.Application.Commands
 
         public CommandRegistry(Assembly assembly)
         {
-            RegisterCommandsFromAssembly(assembly);
+            RegisterFromAssembly(assembly);
         }
 
-        public void RegisterCommandsFromAssembly(Assembly assembly)
+        public void RegisterFromAssembly(Assembly assembly)
         {
             if (!_registeredAssemblies.Add(assembly))
             {

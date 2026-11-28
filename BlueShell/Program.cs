@@ -1,12 +1,11 @@
-﻿using BlueShell.Application.Commands;
+﻿using BlueShell.Application;
+using BlueShell.Application.Commands;
 using BlueShell.Application.Execution;
 using BlueShell.Application.Helper;
-using BlueShell.Application.Parsing;
-using BlueShell.Commands;
-using BlueShell.Core.Interfaces;
-using BlueShell.Core.Models;
+using BlueShell.Application.Plugins;
 using BlueShell.Core.State;
-using Spectre.Console;
+using BlueShell.Infrastructure.Configuration;
+using BlueShell.Infrastructure.Plugins;
 
 namespace BlueShell.Cli;
 
@@ -14,33 +13,19 @@ internal static class Program
 {
     public static void Main(string[] args)
     {
-        var context = new ShellContext();
-        var registry = new CommandRegistry(typeof(CommandExecutor).Assembly);
         StartUp();
 
-        while (true)
+        var jsonService = new JsonConfigurationService();
+
+        var registry = new CommandRegistry(typeof(CommandExecutor).Assembly);
+        var pluginManager = new PluginManager(new PluginLoader(), registry);
+        var context = new ShellContext
         {
-            ConsoleHelper.WriteColoredLine($"\nMode: {context.CurrentMode}", ConsoleColor.Yellow);
-            Console.Write(context.WorkingDirectory + ">\t");
-            string userInput = InputHelper.AutoReadLine(registry.Commands.Keys);
+            Configuration = jsonService.LoadConfiguration()
+        };
 
-            if (string.IsNullOrWhiteSpace(userInput))
-            {
-                ConsoleHelper.WriteErrorLine("No command entered. Please enter a command.");
-                continue;
-            }
-
-            CommandLine commandLine = CommandParser.Parse(userInput);
-
-            if (!registry.TryGetCommand(commandLine.Command, out var registeredCommand))
-            {
-                ConsoleHelper.WriteErrorLine($"Command '{commandLine.Command}' not found.");
-                continue;
-            }
-
-            Console.WriteLine();
-            CommandExecutor.ExecuteCommand(registeredCommand, context, commandLine);
-        }
+        var app = new ShellApplication(pluginManager, registry, context);
+        app.Run();
     }
 
     private static void StartUp()

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BlueShell.Core\BlueShell.Core.csproj" />
+    <ProjectReference Include="..\BlueShell.Infrastructure\BlueShell.Infrastructure.csproj" />
     <ProjectReference Include="..\BlueShell.Application\BlueShell.Application.csproj" />
   </ItemGroup>
 
