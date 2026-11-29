@@ -1,4 +1,4 @@
-﻿using BlueShell.Core.Interfaces;
+﻿using BlueShell.Application.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Reflection;

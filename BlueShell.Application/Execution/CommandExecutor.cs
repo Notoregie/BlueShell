@@ -1,5 +1,4 @@
-﻿using BlueShell.Application.Helper;
-using BlueShell.Core.Attributes;
+﻿using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
 using BlueShell.Core.State;
@@ -16,14 +15,14 @@ namespace BlueShell.Application.Execution
             if (commandLine.HelpRequested)
             {
                 if (command.Implementation is IDetailedHelpProvider detailedHelpProvider)
-                    PrintDetailedHelp(detailedHelpProvider);
+                    PrintDetailedHelp(detailedHelpProvider, context);
                 else
-                    PrintBasicHelp(command.Metadata);
+                    PrintBasicHelp(command.Metadata, context);
 
                 return;
             }
 
-            if (!EnsureArgs(command.Implementation.MinArgs, commandLine.Arguments))
+            if (!EnsureArgs(command.Implementation.MinArgs, commandLine.Arguments, context))
                 return;
 
             try
@@ -32,53 +31,50 @@ namespace BlueShell.Application.Execution
             }
             catch (Exception ex)
             {
-                ConsoleHelper.WriteErrorLine($"An error occurred while executing the command: {ex.Message}");
+                context.Output.WriteErrorLine($"An error occurred while executing the command: {ex.Message}");
             }
         }
 
-        private static bool EnsureArgs(int minArgs, string[] args)
+        private static bool EnsureArgs(int minArgs, string[] args, ShellContext context)
         {
             if (args.Length < minArgs)
             {
-                ConsoleHelper.WriteErrorLine("Too few arguments. Necessary arguments: " + minArgs);
+                context.Output.WriteErrorLine("Too few arguments. Necessary arguments: " + minArgs);
                 return false;
             }
 
             if (args.Any(string.IsNullOrWhiteSpace))
             {
-                ConsoleHelper.WriteErrorLine("Arguments must not be empty.");
+                context.Output.WriteErrorLine("Arguments must not be empty.");
                 return false;
             }
 
             return true;
         }
 
-        private static void PrintDetailedHelp(IDetailedHelpProvider detailedHelpProvider)
+        private static void PrintDetailedHelp(IDetailedHelpProvider detailedHelpProvider, ShellContext context)
         {
-            ConsoleColor originalColor = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleHelper.InfoColor;
             var help = detailedHelpProvider.GetDetailedHelp();
-            Console.WriteLine($"Usage: {help.Usage}");
-            Console.WriteLine($"Description: {help.Description}");
+            context.Output.WriteInfoLine($"Usage: {help.Usage}");
+            context.Output.WriteInfoLine($"Description: {help.Description}");
             if (help.Examples != null && help.Examples.Count > 0)
             {
-                Console.WriteLine("Examples:");
+                context.Output.WriteInfoLine("Examples:");
                 foreach (var example in help.Examples)
-                    Console.WriteLine($"{example}");
+                    context.Output.WriteInfoLine(example);
             }
             if (help.Notes != null && help.Notes.Count > 0)
             {
-                Console.WriteLine("Notes:");
+                context.Output.WriteInfoLine("Notes:");
                 foreach (var note in help.Notes)
-                    Console.WriteLine($"{note}");
+                    context.Output.WriteInfoLine(note);
             }
-            Console.ForegroundColor = originalColor;
         }
 
-        private static void PrintBasicHelp(CommandAttribute commandAttribute)
+        private static void PrintBasicHelp(CommandAttribute commandAttribute, ShellContext context)
         {
-            ConsoleHelper.WriteColoredLine($"Usage: {commandAttribute.Usage}", ConsoleColor.Cyan);
-            ConsoleHelper.WriteColoredLine($"Description: {commandAttribute.Description}", ConsoleColor.Cyan);
+            context.Output.WriteInfoLine($"Usage: {commandAttribute.Usage}");
+            context.Output.WriteInfoLine($"Description: {commandAttribute.Description}");
         }
     }
 }

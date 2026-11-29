@@ -1,4 +1,5 @@
 ﻿using BlueShell.Application.Helper;
+using BlueShell.Application.Interfaces;
 using BlueShell.Commands;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
@@ -22,13 +23,10 @@ namespace BlueShell.Application.Commands
             RegisterFromAssembly(assembly);
         }
 
-        public void RegisterFromAssembly(Assembly assembly)
+        public bool RegisterFromAssembly(Assembly assembly)
         {
             if (!_registeredAssemblies.Add(assembly))
-            {
-                ConsoleHelper.WriteWarningLine($"Assembly '{assembly.FullName}' has already been registered.");
-                return;
-            }
+                return false;
 
             var commandTypes = assembly
                 .GetTypes()
@@ -40,6 +38,8 @@ namespace BlueShell.Application.Commands
             {
                 RegisterCommand(commandType);
             }
+
+            return true;
         }
 
         private void RegisterCommand(Type commandType)

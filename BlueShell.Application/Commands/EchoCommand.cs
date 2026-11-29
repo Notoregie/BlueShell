@@ -14,7 +14,7 @@ namespace BlueShell.Commands
         {
             foreach (string arg in args)
             {
-                Console.WriteLine(arg);
+                context.Output.WriteLine(arg);
             }
         }
 

@@ -8,5 +8,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\BlueShell.Core\BlueShell.Core.csproj" />
+		<ProjectReference Include="..\BlueShell.Application\BlueShell.Application.csproj" />
 	</ItemGroup>
 </Project>

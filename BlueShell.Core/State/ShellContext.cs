@@ -1,3 +1,4 @@
+using BlueShell.Application.Interfaces;
 using BlueShell.Core.Configuration;
 using BlueShell.Core.Models;
 
@@ -11,4 +12,8 @@ public sealed class ShellContext
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     public ShellConfiguration Configuration { get; set; } = ShellConfiguration.Default;
+
+    public required IInput Input { get; set; } 
+
+    public required IOutput Output { get; set; }
 }

@@ -5,12 +5,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text;
 
-namespace BlueShell.Core.Interfaces
+namespace BlueShell.Application.Interfaces
 {
     public interface ICommandRegistry
     {
         IReadOnlyDictionary<string, RegisteredCommand> Commands { get; }
-        void RegisterFromAssembly(Assembly assembly);
+        bool RegisterFromAssembly(Assembly assembly);
         bool TryGetCommand(string commandId, [MaybeNullWhen(false)] out RegisteredCommand registeredCommand);
     }
 }

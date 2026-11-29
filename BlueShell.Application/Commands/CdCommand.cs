@@ -1,3 +1,4 @@
+using BlueShell.Application.Interfaces;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
@@ -20,8 +21,8 @@ namespace BlueShell.Commands
 
             if (newDir.TrimEnd('\\') == "..")
             {
-                context.WorkingDirectory = GoBack(context.WorkingDirectory);
-                Console.WriteLine($"Went back to {context.WorkingDirectory}");
+                context.WorkingDirectory = GoBack(context.WorkingDirectory, context.Output);
+                context.Output.WriteLine($"Went back to {context.WorkingDirectory}");
                 return;
             }
 
@@ -33,7 +34,7 @@ namespace BlueShell.Commands
             }
             else
             {
-                Console.WriteLine("Directory couldn't be found.");
+                context.Output.WriteLine("Directory couldn't be found.");
             }
         }
 
@@ -64,13 +65,13 @@ namespace BlueShell.Commands
 
         private static bool IsAbsolutePath(string dir) => Directory.Exists(dir);
 
-        private static string GoBack(string dir)
+        private static string GoBack(string dir, IOutput output)
         {
             var parent = new DirectoryInfo(dir).Parent?.FullName;
 
             if (parent == null)
             {
-                Console.WriteLine("There's no parent directory");
+                output.WriteLine("There's no parent directory");
                 return dir;
             }
 

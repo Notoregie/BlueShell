@@ -1,3 +1,4 @@
+using BlueShell.Application.Interfaces;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
@@ -17,19 +18,19 @@ namespace BlueShell.Commands
 
         public void Execute(ShellContext context, string[] args)
         {
-            Console.WriteLine("Ips are loading....\n");
-            Task.Run(IpConfig).Wait();
+            context.Output.WriteLine("Ips are loading....\n");
+            Task.Run(() => IpConfig(context.Output)).Wait();
         }
 
-        private async Task IpConfig()
+        private async Task IpConfig(IOutput output)
         {
             var ipv4 = GetIPv4();
             var ipv6 = GetIPv6();
             var publicIP = await GetPublicIp();
 
-            Console.WriteLine($"IPv4:. . . :{ipv4}");
-            Console.WriteLine($"IPv6:. . . :{ipv6}");
-            Console.WriteLine($"PublicIP:. :{publicIP}");
+            output.WriteLine($"IPv4:. . . :{ipv4}");
+            output.WriteLine($"IPv6:. . . :{ipv6}");
+            output.WriteLine($"PublicIP:. :{publicIP}");
         }
 
         private static async Task<string?> GetPublicIp()

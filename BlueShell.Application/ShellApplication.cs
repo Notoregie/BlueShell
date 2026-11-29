@@ -1,15 +1,8 @@
 ﻿using BlueShell.Application.Execution;
-using BlueShell.Application.Helper;
+using BlueShell.Application.Interfaces;
 using BlueShell.Application.Parsing;
-using BlueShell.Core.Configuration;
-using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
 using BlueShell.Core.State;
-using Microsoft.Win32;
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
 
 namespace BlueShell.Application
 {
@@ -28,18 +21,22 @@ namespace BlueShell.Application
 
         public void Run()
         {
+            DisplayCopyright();
+            //_pluginManager.LoadPlugins(_context.Configuration.PluginDirectory);
 
-            _pluginManager.LoadPlugins(_context.Configuration.PluginDirectory);
+
+
+
 
             while (true)
             {
-                ConsoleHelper.WriteColoredLine($"\nMode: {_context.CurrentMode}", ConsoleColor.Yellow);
-                Console.Write(_context.WorkingDirectory + ">\t");
-                string userInput = InputHelper.AutoReadLine(_commandRegistry.Commands.Keys);
+                _context.Output.WriteLine($"\nMode: {_context.CurrentMode}");
+                _context.Output.Write(_context.WorkingDirectory + ">\t");
+                string userInput = _context.Input.ReadInteractiveLine(_commandRegistry.Commands.Keys);
 
                 if (string.IsNullOrWhiteSpace(userInput))
                 {
-                    ConsoleHelper.WriteErrorLine("No command entered. Please enter a command.");
+                    _context.Output.WriteErrorLine("No command entered. Please enter a command.");
                     continue;
                 }
 
@@ -47,13 +44,19 @@ namespace BlueShell.Application
 
                 if (!_commandRegistry.TryGetCommand(commandLine.Command, out var registeredCommand))
                 {
-                    ConsoleHelper.WriteErrorLine($"Command '{commandLine.Command}' not found.");
+                    _context.Output.WriteErrorLine($"Command '{commandLine.Command}' not found.");
                     continue;
                 }
 
-                Console.WriteLine();
+                _context.Output.WriteLine();
                 CommandExecutor.ExecuteCommand(registeredCommand, _context, commandLine);
             }
+        }
+
+        private void DisplayCopyright()
+        {
+            _context.Output.WriteLine("BlueShell [Version 0.7]\n(c) Notoregy Corporation. All rights reserved.\n");
+            _context.Output.WriteLine("Type 'help' to show all commands.");
         }
     }
 }

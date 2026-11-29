@@ -16,24 +16,24 @@ namespace BlueShell.Commands;
         string url = args[0];
 
         using Ping ping = new();
-        Console.WriteLine($"Send ping to {url}...");
+        context.Output.WriteLine($"Send ping to {url}...");
 
         try
         {
             var reply = ping.Send(url);
             if (reply.Status is IPStatus.Success)
             {
-                Console.WriteLine($"Response from: {reply.Address}");
-                Console.WriteLine($"Time: {reply.RoundtripTime}ms");
+                context.Output.WriteLine($"Response from: {reply.Address}");
+                context.Output.WriteLine($"Time: {reply.RoundtripTime}ms");
             }
             else
             {
-                Console.WriteLine($"Ping was not successfull to {reply.Address}");
+                context.Output.WriteLine($"Ping was not successfull to {reply.Address}");
             }
         }
         catch (PingException ex)
         {
-            Console.WriteLine($"IP address not found [{ex.Message}]");
+            context.Output.WriteLine($"IP address not found [{ex.Message}]");
         }
     }
 

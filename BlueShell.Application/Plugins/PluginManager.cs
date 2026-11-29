@@ -1,4 +1,4 @@
-﻿using BlueShell.Core.Interfaces;
+﻿using BlueShell.Application.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,7 +20,13 @@ namespace BlueShell.Application.Plugins
         {
             var assemblies = _pluginLoader.LoadPlugins(directoryPath);
             foreach (var assembly in assemblies)
-                _commandRegistry.RegisterFromAssembly(assembly);
+            {
+                if (!_commandRegistry.RegisterFromAssembly(assembly))
+                {
+
+                }
+            }
+                
         }
     }
 }

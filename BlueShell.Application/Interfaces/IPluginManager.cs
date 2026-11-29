@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BlueShell.Core.Interfaces
+namespace BlueShell.Application.Interfaces
 {
     public interface IPluginManager
     {

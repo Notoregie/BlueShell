@@ -1,3 +1,4 @@
+using BlueShell.Application.Interfaces;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
@@ -20,25 +21,25 @@ namespace BlueShell.Commands
         public void Execute(ShellContext context, string[] args)
         {
             var commands = _commandProvider().ToLookup(command => command.Source);
-            Console.WriteLine("A list of all Commands:");
+            context.Output.WriteLine("A list of all Commands:");
 
             foreach (IGrouping<string, RegisteredCommand> group in commands)
             {
-                Console.WriteLine();
-                ShowList(group);
+                context.Output.WriteLine();
+                ShowList(group, context.Output);
             }
         }
 
-        private static void ShowList(IGrouping<string, RegisteredCommand> group)
+        private static void ShowList(IGrouping<string, RegisteredCommand> group, IOutput output)
         {
-            Console.WriteLine($"{group.Key} commands:\n");
+            output.WriteLine($"{group.Key} commands:\n");
 
             foreach (var command in group)
             {
                 string id = command.Metadata.Id.ToUpper().PadRight(15);
                 string description = command.Metadata.Description.PadRight(50);
                 string implementation = (command.Implementation is not NullCommand).ToString();
-                Console.WriteLine($"{id}{description} Implemented: {implementation}");
+                output.WriteLine($"{id}{description} Implemented: {implementation}");
             }
         }
     }

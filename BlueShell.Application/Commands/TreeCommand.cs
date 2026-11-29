@@ -1,3 +1,4 @@
+using BlueShell.Application.Interfaces;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
@@ -14,9 +15,9 @@ namespace BlueShell.Commands
         {
             DirectoryInfo directoryInfo = new(context.WorkingDirectory);
             DirectoryInfo driveInfo = directoryInfo.Root!;
-            Console.WriteLine(driveInfo.Name);
+            context.Output.WriteLine(driveInfo.Name);
 
-            PrintTree(context.WorkingDirectory);
+            PrintTree(context.WorkingDirectory, context.Output);
         }
 
         public CommandHelp GetDetailedHelp() => new(
@@ -24,29 +25,29 @@ namespace BlueShell.Commands
             "Displays the current working directory and all accessible subdirectories recursively.",
             Notes: ["Directories without access permissions are skipped."]);
 
-        private static void PrintTree(string dir, string indent = "", bool isLast = true)
+        private static void PrintTree(string dir, IOutput output, string indent = "", bool isLast = true)
         {
-            Console.Write(indent);
+            output.Write(indent);
 
             if (isLast)
             {
-                Console.Write("└── ");
+                output.Write("└── ");
                 indent += "    ";
             }
             else
             {
-                Console.Write("├── ");
+                output.Write("├── ");
                 indent += "│   ";
             }
 
-            Console.WriteLine(Path.GetFileName(dir));
+            output.WriteLine(Path.GetFileName(dir));
 
             try
             {
                 var dirs = Directory.GetDirectories(dir);
                 for (int i = 0; i < dirs.Length; i++)
                 {
-                    PrintTree(dirs[i], indent, i == dirs.Length - 1);
+                    PrintTree(dirs[i], output, indent, i == dirs.Length - 1);
                 }
             }
             catch (UnauthorizedAccessException)

@@ -1,4 +1,3 @@
-using BlueShell.Application.Helper;
 using BlueShell.Core.Attributes;
 using BlueShell.Core.Interfaces;
 using BlueShell.Core.Models;
@@ -22,7 +21,7 @@ namespace BlueShell.Commands
             using FileStream fs = new(filePath, FileMode.Create, FileAccess.Write);
             fs.Write(bytes, 0, bytes.Length);
 
-            ConsoleHelper.WriteColoredLine($"Note saved to {filePath}", ConsoleColor.Green);
+            context.Output.WriteSuccessLine($"Note saved to {filePath}");
         }
 
         public CommandHelp GetDetailedHelp() => new(

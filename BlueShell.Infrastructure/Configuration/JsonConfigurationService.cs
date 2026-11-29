@@ -1,5 +1,5 @@
-﻿using BlueShell.Core.Configuration;
-using BlueShell.Core.Interfaces;
+﻿using BlueShell.Application.Configuration;
+using BlueShell.Core.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -9,7 +9,7 @@ namespace BlueShell.Commands
 
         public void Execute(ShellContext context, string[] args)
         {
-            Console.WriteLine("NullCommand executed.");
+            context.Output.WriteLine("NullCommand executed.");
         }
     }
 }

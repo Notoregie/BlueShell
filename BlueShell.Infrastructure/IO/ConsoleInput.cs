@@ -1,15 +1,15 @@
-﻿using System;
+﻿using BlueShell.Application.Interfaces;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
-namespace BlueShell.Application.Helper
+namespace BlueShell.Infrastructure.IO
 {
-    public static class InputHelper
+    public class ConsoleInput : IInput
     {
         private static readonly List<string> _promptHistory = new List<string>();
 
-        public static string AutoReadLine(IEnumerable<string> options)
+        public string ReadInteractiveLine(IEnumerable<string> options)
         {
             StringBuilder input = new StringBuilder();
             int currentHistoryIndex = _promptHistory.Count;
@@ -130,5 +130,14 @@ namespace BlueShell.Application.Helper
             input.Append(replacement);
         }
 
+        public ConsoleKeyInfo ReadKey(bool intercept = false)
+        {
+            return Console.ReadKey(intercept);
+        }
+
+        public string ReadLine()
+        {
+            return Console.ReadLine() ?? string.Empty;
+        }
     }
 }

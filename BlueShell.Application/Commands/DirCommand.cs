@@ -15,7 +15,7 @@ namespace BlueShell.Commands
             foreach (var topDir in Directory.GetDirectories(context.WorkingDirectory, "*", SearchOption.TopDirectoryOnly))
             {
                 string folderName = Path.GetFileName(topDir);
-                Console.WriteLine("{0,-30} [{1}]", folderName, topDir);
+                context.Output.WriteLine($"{folderName,-30} [{topDir}]");
             }
         }
 

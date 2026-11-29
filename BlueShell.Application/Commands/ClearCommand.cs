@@ -11,7 +11,7 @@ namespace BlueShell.Commands
 
         public void Execute(ShellContext context, string[] args)
         {
-            Console.Clear();
+            context.Output.Clear();
         }
     }
 }
