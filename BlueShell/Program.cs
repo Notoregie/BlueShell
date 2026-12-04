@@ -20,9 +20,9 @@ internal static class Program
 
         IConfigurationService jsonService = new JsonConfigurationService();
         ICommandRegistry registry = new CommandRegistry(typeof(CommandExecutor).Assembly);
-        IPluginManager pluginManager = new PluginManager(new PluginLoader(), registry);
         IOutput output = new ConsoleOutput();
         IInput input = new ConsoleInput();
+        PluginManager pluginManager = new PluginManager(new PluginLoader(), registry);
 
         var context = new ShellContext
         {

@@ -1,18 +1,21 @@
-﻿using BlueShell.Application.Execution;
+﻿using BlueShell.Application.Commands;
+using BlueShell.Application.Execution;
 using BlueShell.Application.Interfaces;
 using BlueShell.Application.Parsing;
+using BlueShell.Application.Plugins;
 using BlueShell.Core.Models;
 using BlueShell.Core.State;
+using System.Runtime.CompilerServices;
 
 namespace BlueShell.Application
 {
     public class ShellApplication
     {
-        private readonly IPluginManager _pluginManager;
         private readonly ICommandRegistry _commandRegistry;
+        private readonly PluginManager _pluginManager;
         private readonly ShellContext _context;
 
-        public ShellApplication(IPluginManager pluginManager, ICommandRegistry commandRegistry, ShellContext context)
+        public ShellApplication(PluginManager pluginManager, ICommandRegistry commandRegistry, ShellContext context)
         {
             _pluginManager = pluginManager;
             _commandRegistry = commandRegistry;
@@ -22,15 +25,22 @@ namespace BlueShell.Application
         public void Run()
         {
             DisplayCopyright();
-            //_pluginManager.LoadPlugins(_context.Configuration.PluginDirectory);
 
 
-
+            try
+            {
+                _pluginManager.LoadPlugins(_context.Configuration.PluginDirectory);
+            }
+            catch (Exception ex)
+            {
+                _context.Output.WriteErrorLine($"Error occurred while loading plugins: {ex.Message}");
+            }
 
 
             while (true)
             {
-                _context.Output.WriteLine($"\nMode: {_context.CurrentMode}");
+                //_context.Output.WriteLine($"\nMode: {_context.CurrentMode}");
+                _context.Output.WriteLine();
                 _context.Output.Write(_context.WorkingDirectory + ">\t");
                 string userInput = _context.Input.ReadInteractiveLine(_commandRegistry.Commands.Keys);
 
@@ -56,7 +66,40 @@ namespace BlueShell.Application
         private void DisplayCopyright()
         {
             _context.Output.WriteLine("BlueShell [Version 0.7]\n(c) Notoregy Corporation. All rights reserved.\n");
-            _context.Output.WriteLine("Type 'help' to show all commands.");
+            _context.Output.WriteLine("Type 'help' to show all commands."); // doesn' really belong here, but it is a good place to put it for now (hopefully I dont forget)
+        }
+
+        private void DisplayLoadedPlugins(IReadOnlyList<PluginLoadResult> pluginLoadResults)
+        {
+            foreach (var result in pluginLoadResults)
+            {
+                if (result.IsSuccess)
+                {
+                    _context.Output.WriteInfoLine($"Successfully loaded plugin: {result.FilePath}");
+                    _context.Output.WriteInfoLine(new string('-', 30));
+                    DisplayLoadedCommands(result.CommandRegisterResults!); // We know this is not null because IsSuccess is true
+                }
+                else
+                {
+                    _context.Output.WriteErrorLine($"Failed to load plugin: {result.FilePath}. Error: {result.Exception?.Message}");
+                }
+                _context.Output.WriteLine();
+            }
+        }
+
+        private void DisplayLoadedCommands(IReadOnlyList<CommandRegisterResult> commandRegistrationResults)
+        {
+            foreach (var result in commandRegistrationResults)
+            {
+                if (result.IsSuccess)
+                {
+                    _context.Output.WriteInfoLine($"Successfully registered command: {result.CommandName}");
+                }
+                else
+                {
+                    _context.Output.WriteErrorLine($"Failed to register command: {result.CommandName}. Error: {result.Exception?.Message}");
+                }
+            }
         }
     }
 }
