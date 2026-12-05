@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir packages
           gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
             --pattern "*.nupkg" \
             --dir packages
 
