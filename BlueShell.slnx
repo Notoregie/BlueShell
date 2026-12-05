@@ -10,5 +10,4 @@
   <File Path="README.md" />
   <Project Path="tests/BlueShell.Analyze.Tests/BlueShell.Analyze.Tests.csproj" />
   <Project Path="tests/BlueShell.Application.Tests/BlueShell.Application.Tests.csproj" />
-  <Project Path="tests/BlueShell.Core.Tests/BlueShell.Core.Tests.csproj" />
 </Solution>

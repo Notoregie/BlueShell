@@ -78,5 +78,90 @@ namespace BlueShell.Application.Tests.Execution
             ,Times.Never);
 
         }
+
+        [Fact]
+        public void ExecuteCommand_WhenArgumentsAreValid_ExecutesCommandWithSameContextAndArguments()
+        {
+            var outputMock = new Mock<IOutput>();
+            var context = new ShellContext
+            {
+                Output = outputMock.Object,
+                Input = new Mock<IInput>().Object
+            };
+            var arguments = new[] { "first", "second" };
+            var commandLine = new CommandLine("test", arguments, false);
+            var commandMock = new Mock<IShellCommand>();
+            commandMock.SetupGet(command => command.MinArgs).Returns(2);
+
+            var registeredCommand = new RegisteredCommand
+            {
+                Implementation = commandMock.Object,
+                Metadata = new CommandAttribute("test", "Test command", "test <arg1> <arg2>"),
+                Source = "test.dll"
+            };
+
+            CommandExecutor.ExecuteCommand(registeredCommand, context, commandLine);
+
+            commandMock.Verify(command => command.Execute(context, arguments), Times.Once);
+            outputMock.Verify(output => output.WriteErrorLine(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void ExecuteCommand_WhenArgumentIsWhitespace_WritesErrorAndDoesNotExecuteCommand()
+        {
+            var outputMock = new Mock<IOutput>();
+            var context = new ShellContext
+            {
+                Output = outputMock.Object,
+                Input = new Mock<IInput>().Object
+            };
+            var commandMock = new Mock<IShellCommand>();
+            commandMock.SetupGet(command => command.MinArgs).Returns(1);
+            var registeredCommand = new RegisteredCommand
+            {
+                Implementation = commandMock.Object,
+                Metadata = new CommandAttribute("test", "Test command", "test <arg>"),
+                Source = "test.dll"
+            };
+
+            CommandExecutor.ExecuteCommand(
+                registeredCommand,
+                context,
+                new CommandLine("test", new[] { " " }, false));
+
+            outputMock.Verify(output => output.WriteErrorLine("Arguments must not be empty."), Times.Once);
+            commandMock.Verify(command => command.Execute(It.IsAny<ShellContext>(), It.IsAny<string[]>()), Times.Never);
+        }
+
+        [Fact]
+        public void ExecuteCommand_WhenCommandThrows_WritesExceptionMessageToOutput()
+        {
+            var outputMock = new Mock<IOutput>();
+            var context = new ShellContext
+            {
+                Output = outputMock.Object,
+                Input = new Mock<IInput>().Object
+            };
+            var commandMock = new Mock<IShellCommand>();
+            commandMock.SetupGet(command => command.MinArgs).Returns(0);
+            commandMock
+                .Setup(command => command.Execute(context, It.IsAny<string[]>()))
+                .Throws(new InvalidOperationException("command failed"));
+            var registeredCommand = new RegisteredCommand
+            {
+                Implementation = commandMock.Object,
+                Metadata = new CommandAttribute("test", "Test command", "test"),
+                Source = "test.dll"
+            };
+
+            CommandExecutor.ExecuteCommand(
+                registeredCommand,
+                context,
+                new CommandLine("test", Array.Empty<string>(), false));
+
+            outputMock.Verify(
+                output => output.WriteErrorLine("An error occurred while executing the command: command failed"),
+                Times.Once);
+        }
     }
 }
