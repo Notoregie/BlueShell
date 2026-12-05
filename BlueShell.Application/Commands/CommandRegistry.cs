@@ -10,6 +10,7 @@ using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace BlueShell.Application.Commands
 {
@@ -17,10 +18,12 @@ namespace BlueShell.Application.Commands
     {
         private readonly HashSet<Assembly> _registeredAssemblies = new();
         private readonly Dictionary<string, RegisteredCommand> _commands = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ILogger<CommandRegistry> _logger;
         public IReadOnlyDictionary<string, RegisteredCommand> Commands => _commands;
 
-        public CommandRegistry(Assembly assembly)
+        public CommandRegistry(Assembly assembly, ILogger<CommandRegistry> logger)
         {
+            _logger = logger;
             TryRegisterFromAssembly(assembly, out _);
         }
 
@@ -29,7 +32,12 @@ namespace BlueShell.Application.Commands
             results = new List<CommandRegisterResult>();
 
             if (!_registeredAssemblies.Add(assembly))
+            {
+                _logger.LogWarning("Assembly {AssemblyName} was already registered.", assembly.FullName);
                 return false;
+            }
+
+            _logger.LogInformation("Registering commands from assembly {AssemblyName}.", assembly.FullName);
 
 
             IEnumerable<Type> commandTypes;
@@ -41,17 +49,27 @@ namespace BlueShell.Application.Commands
             catch (ReflectionTypeLoadException ex)
             {
                 var loaderExceptions = ex.LoaderExceptions.Where(e => e is not null).Select(e => e!.Message);
+                _logger.LogError(ex, "Failed to load command types from assembly {AssemblyName}.", assembly.FullName);
                 throw new InvalidOperationException($"Failed to load types from assembly '{assembly.FullName}'. Loader exceptions: {string.Join("; ", loaderExceptions)}", ex);
             }
             catch (ArgumentNullException ex)
             {
+                _logger.LogError(ex, "The assembly {AssemblyName} could not be inspected.", assembly.FullName);
                 throw new ArgumentNullException($"The assembly '{assembly.FullName}' is null.", ex);
             }
 
             foreach (var commandType in commandTypes)
             {
-                results.Add(RegisterCommand(commandType));
+                CommandRegisterResult result = RegisterCommand(commandType);
+                results.Add(result);
+
+                if (result.IsSuccess)
+                    _logger.LogInformation("Registered command {CommandId} from {CommandType}.", result.CommandName, commandType.FullName);
+                else
+                    _logger.LogWarning(result.Exception, "Failed to register command {CommandId} from {CommandType}.", result.CommandName, commandType.FullName);
             }
+
+            _logger.LogInformation("Finished registering commands from assembly {AssemblyName}. Registered command count: {CommandCount}.", assembly.FullName, _commands.Count);
             return true;
         }
 

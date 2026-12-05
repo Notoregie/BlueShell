@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace BlueShell.Application.Plugins
 {
@@ -10,16 +11,27 @@ namespace BlueShell.Application.Plugins
     {
         private readonly IPluginLoader _pluginLoader;
         private readonly ICommandRegistry _commandRegistry;
-        public PluginManager(IPluginLoader pluginLoader, ICommandRegistry commandRegistry)
+        private readonly ILogger<PluginManager> _logger;
+
+        public PluginManager(
+            IPluginLoader pluginLoader,
+            ICommandRegistry commandRegistry,
+            ILogger<PluginManager> logger)
         {
             _pluginLoader = pluginLoader;
             _commandRegistry = commandRegistry;
+            _logger = logger;
         }
 
         public IReadOnlyList<PluginLoadResult> LoadPlugins(string directoryPath)
         {
+            _logger.LogInformation("Loading plugins from directory {PluginDirectory}.", directoryPath);
+
             if (!Directory.Exists(directoryPath))
+            {
+                _logger.LogError("Plugin directory {PluginDirectory} does not exist.", directoryPath);
                 throw new ArgumentException("Directory path does not exist.", nameof(directoryPath));
+            }
 
             var results = new List<PluginLoadResult>();
 
@@ -28,6 +40,7 @@ namespace BlueShell.Application.Plugins
                 results.Add(LoadPlugin(assemblyFile));
             }
 
+            _logger.LogInformation("Finished loading plugins from {PluginDirectory}. Processed {PluginCount} assemblies.", directoryPath, results.Count);
             return results;
         }
 
@@ -38,9 +51,11 @@ namespace BlueShell.Application.Plugins
             try
             {
                 plugin = _pluginLoader.LoadPlugin(assemblyFile);
+                _logger.LogInformation("Loaded plugin assembly {AssemblyFile}.", assemblyFile);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Failed to load plugin assembly {AssemblyFile}.", assemblyFile);
                 return new PluginLoadResult(assemblyFile, null, ex, null);
             }
 
@@ -50,13 +65,16 @@ namespace BlueShell.Application.Plugins
 
                 if (!registered)
                 {
+                    _logger.LogWarning("Plugin assembly {AssemblyFile} was already registered.", assemblyFile);
                     return new PluginLoadResult(assemblyFile, plugin, new InvalidOperationException("The plugin assembly was already registered."), registrationResults);
                 }
 
+                _logger.LogInformation("Registered commands from plugin assembly {AssemblyFile}.", assemblyFile);
                 return new PluginLoadResult(assemblyFile, plugin, null, registrationResults);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Failed to register commands from plugin assembly {AssemblyFile}.", assemblyFile);
                 return new PluginLoadResult(assemblyFile, plugin, ex, null);
             }
         }
