@@ -4,6 +4,27 @@
 	<TargetFramework>net10.0</TargetFramework>
 	<ImplicitUsings>enable</ImplicitUsings>
 	<Nullable>enable</Nullable>
+
+	  <IsPackable>true</IsPackable>
+	  <PackageId>BlueShell.Core</PackageId>
+	  <PackageVersion>1.0.0</PackageVersion>
+	  <Authors>Notoregie</Authors>
+	  <Description>Core components and analyzers for BlueShell.</Description>
+	  <PackageTags>BlueShell;Analyzer;Roslyn</PackageTags>
   </PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\BlueShell.Analyze\BlueShell.Analyze.csproj">
+			<ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+			<PrivateAssets>all</PrivateAssets>
+		</ProjectReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\BlueShell.Analyze\bin\$(Configuration)\netstandard2.0\BlueShell.Analyze.dll"
+			  Pack="true"
+			  PackagePath="analyzers/dotnet/cs"
+			  Visible="false" />
+	</ItemGroup>
 
 </Project>
